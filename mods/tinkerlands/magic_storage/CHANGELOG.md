@@ -3,6 +3,16 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/).
 Мод пока не выпускался, рабочей сборки нет.
 
+## [0.2.2-alpha] — 2026-11-28
+
+### Added
+- Тест `f_safe.gml` (`f_safe.zip`) — скрипт без колбэков: проверяет, что формат мода жив.
+- Тест `g_world_callback.gml` (`g_world_callback.zip`) — только регистрация
+  `OnWorldGenerationEnd` и два `Item.Create` в колбэке, без отрисовки.
+- `TROUBLESHOOT.md`: разобран стек второго вылета (`gml_Script_call_custom_script line 20`),
+  добавлено требование полностью очищать `mods/` между тестами и просьба прислать список
+  значений поля `Event` из Mod Tool.
+
 ## [0.2.1-alpha] — 2026-11-28
 
 ### Fixed

@@ -39,6 +39,7 @@
 | Инвентари | чтение/запись слотов | PARTIAL | `Container.*`: `Create`, `GetItem`, `DeleteItemAtPosition`, `DeleteItem`, `Import`, `Export`, `Open/Close`, `Clear` | **нет документированной функции «положить предмет в контейнер»**; единственный путь — `Container.Import(container, json)` из ранее экспортированного контейнера. Нужен прототип, иначе обмен «игрок ↔ сеть» невозможен | classes/container |
 | Метаданные стека | прочность, аффиксы, прочие данные | SUPPORTED | `Item.GetProperty/SetProperty` (`E_ITEM_DATA`), `Item.GetData/SetData`, `SetAffix`, `Reforge`; `Container.Export` сохраняет стек | какие именно ключи данных стабильны — проверять на реальных стеках | classes/item |
 | Собственный UI через `ModInstance` | окно терминала | NOT SUPPORTED (в v0.3.x) | документировано `ModInstance.Create(name,...,onDrawGUI)` + `GUI.*` | **проверено на живом клиенте 2026-11-28:** любой `ModInstance` с отрисовкой роняет игру — `ERROR ... Draw Event for object objModInstance: camera_create_view() - must have at least 4 arguments`. Тест `a_minimal.zip` (только GUI.DrawText, без контейнеров и игрока) воспроизвёл падение | crash log, tests/a_minimal.zip |
+| Вызов наших колбэков движком | любой триггер (`OnWorldGenerationEnd`, отрисовка) | ПОДОЗРЕНИЕ: сломано | — | два вылета подряд в `gml_Script_call_custom_script (line 20)` при вызове нашего колбэка; проверяется тестами F и G | crash log ×2 |
 | Собственный UI через глобальные события | окно терминала без `objModInstance` | НЕ ПРОВЕРЕНО | `OnModDrawGUI(function(){...})` + `GUI.*`, ввод через `MOUSE_X/Y`, `K_MENU_LEFT_CLICK` | проверяется тестом `e_global_draw.zip`; если падает — остаётся UI из ванильных окон контейнеров | events, tests/e_global_draw.zip |
 | Интерфейс из ванильных окон | сеть как обычный контейнер | SUPPORTED | `Container.Create/Open/Close` | без поиска, сортировки и своего вида: игрок видит обычное окно сундука | classes/container |
 | Ввод в своём окне | мышь, клики, клавиши | SUPPORTED | макросы `MOUSE_X/Y`, `MOUSE_WINDOW_X/Y`, `K_MENU_LEFT_CLICK`/`K_MENU_RIGHT_CLICK`, `Input.DisableMenuInputs(time)` | клавиатурный ввод документирован только через GML-функции GameMaker (в примерах не показан) | classes/input, keywords/macros |
@@ -59,7 +60,8 @@
 |---|---|---|
 | 2026-11-28 | мод из одного скрипта (`E_CS_EVENT.None`) загружается | да, игра стартует и создаёт мир |
 | 2026-11-28 | `ModInstance` + `GUI.DrawText` | **краш игры**: `Draw Event for object objModInstance: camera_create_view() - must have at least 4 arguments` |
-| 2026-11-28 | `OnWorldGenerationEnd(...)` как триггер | без проверки: тест, который его использовал, падал раньше на отрисовке (см. `TROUBLESHOOT.md`, тест D) |
+| 2026-11-28 | `OnWorldGenerationEnd(...)` как триггер | второй вылет дал стек `gml_Script_call_custom_script (line 20)` ← `objModInstance_Draw_64`: падает движковый помощник вызова наших скриптов. В `mods/` при этом лежал старый тест C, поэтому чистота опыта не гарантирована — перепроверяется тестами F и G |
+| 2026-11-28 | скрипт без колбэков (`global.ms_safe_loaded = 1;`) | проверяется тестом F; у опубликованных модов такой скрипт работает |
 
 Вывод: путь отрисовки в этой сборке сломан на стороне игры. Логику сети это не блокирует,
 блокирует только вид интерфейса — ищем альтернативу (глобальное событие отрисовки либо

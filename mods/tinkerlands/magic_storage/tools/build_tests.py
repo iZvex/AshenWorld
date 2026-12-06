@@ -24,6 +24,8 @@ TESTS = {
     "c_world_event.gml": ("magic_storage_test_c", 7303),
     "d_drops.gml": ("magic_storage_test_d", 7304),
     "e_global_draw.gml": ("magic_storage_test_e", 7305),
+    "f_safe.gml": ("magic_storage_test_f", 7306),
+    "g_world_callback.gml": ("magic_storage_test_g", 7307),
 }
 
 
