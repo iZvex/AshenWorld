@@ -36,10 +36,15 @@ def warn(msg: str) -> None:
     warnings.append(msg)
 
 
+# Формат данных чужих инструментов: моды Tinkerlands пишутся Mod Tool с висячей запятой
+# в json, поэтому каталог mods/ проверяется своими правилами, а не строгим json-парсером.
+FOREIGN = {"mods", "build", ".godot", ".git"}
+
+
 def files(pattern: str) -> list[Path]:
     return sorted(
         p for p in ROOT.rglob(pattern)
-        if ".git" not in p.parts and "build" not in p.parts and ".godot" not in p.parts
+        if not FOREIGN.intersection(p.parts)
     )
 
 
