@@ -22,6 +22,8 @@ TESTS = {
     "a_minimal.gml": ("magic_storage_test_a", 7301),
     "b_containers.gml": ("magic_storage_test_b", 7302),
     "c_world_event.gml": ("magic_storage_test_c", 7303),
+    "d_drops.gml": ("magic_storage_test_d", 7304),
+    "e_global_draw.gml": ("magic_storage_test_e", 7305),
 }
 
 

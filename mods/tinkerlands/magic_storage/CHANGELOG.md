@@ -3,6 +3,20 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/).
 Мод пока не выпускался, рабочей сборки нет.
 
+## [0.2.1-alpha] — 2026-11-28
+
+### Fixed
+- Причина вылета найдена по логу игры: `objModInstance` Draw Event падает на
+  `camera_create_view()` — сломан путь отрисовки `ModInstance` в самой игре, наш код ни при чём.
+
+### Added
+- Тест `d_drops.gml` (`release/tests/d_drops.zip`): регистрация `OnWorldGenerationEnd` и доступ
+  к миру без `ModInstance`; сигнал — бревно у игрока вместо текста на экране.
+- Тест `e_global_draw.gml` (`release/tests/e_global_draw.zip`): отрисовка через глобальное
+  `OnModDrawGUI` без `objModInstance`.
+- `TROUBLESHOOT.md` переписан под полученный лог; в `MODDING_AUDIT.md` добавлены статусы
+  `NOT SUPPORTED (v0.3.x)` для `ModInstance`-UI и раздел «Проверено на живом клиенте».
+
 ## [0.2.0-alpha] — 2026-11-28
 
 ### Fixed

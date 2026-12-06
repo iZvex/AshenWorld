@@ -38,7 +38,9 @@
 | Добыча/дроп | тир инструмента, дроп блока | SUPPORTED | свойства блока/интерактивного объекта в Mod Tool, `minePower` в `Interactable.Harvest` | точные поля блока не документированы таблицей | classes/interactable |
 | Инвентари | чтение/запись слотов | PARTIAL | `Container.*`: `Create`, `GetItem`, `DeleteItemAtPosition`, `DeleteItem`, `Import`, `Export`, `Open/Close`, `Clear` | **нет документированной функции «положить предмет в контейнер»**; единственный путь — `Container.Import(container, json)` из ранее экспортированного контейнера. Нужен прототип, иначе обмен «игрок ↔ сеть» невозможен | classes/container |
 | Метаданные стека | прочность, аффиксы, прочие данные | SUPPORTED | `Item.GetProperty/SetProperty` (`E_ITEM_DATA`), `Item.GetData/SetData`, `SetAffix`, `Reforge`; `Container.Export` сохраняет стек | какие именно ключи данных стабильны — проверять на реальных стеках | classes/item |
-| Собственный UI | окно терминала, поиск, сортировка | SUPPORTED | `ModInstance.Create(name,...,onDrawGUI)` + `GUI.DrawContainer/Centered`, `DrawText`, `DrawButton(callback)`, `DrawItemSlot(container,i,j)`, `Draw.Sprite` | всё рисуется вручную каждый кадр; готовых списков/скроллов/текстовых полей в API нет — делать самим | classes/gui, classes/mod_instance |
+| Собственный UI через `ModInstance` | окно терминала | NOT SUPPORTED (в v0.3.x) | документировано `ModInstance.Create(name,...,onDrawGUI)` + `GUI.*` | **проверено на живом клиенте 2026-11-28:** любой `ModInstance` с отрисовкой роняет игру — `ERROR ... Draw Event for object objModInstance: camera_create_view() - must have at least 4 arguments`. Тест `a_minimal.zip` (только GUI.DrawText, без контейнеров и игрока) воспроизвёл падение | crash log, tests/a_minimal.zip |
+| Собственный UI через глобальные события | окно терминала без `objModInstance` | НЕ ПРОВЕРЕНО | `OnModDrawGUI(function(){...})` + `GUI.*`, ввод через `MOUSE_X/Y`, `K_MENU_LEFT_CLICK` | проверяется тестом `e_global_draw.zip`; если падает — остаётся UI из ванильных окон контейнеров | events, tests/e_global_draw.zip |
+| Интерфейс из ванильных окон | сеть как обычный контейнер | SUPPORTED | `Container.Create/Open/Close` | без поиска, сортировки и своего вида: игрок видит обычное окно сундука | classes/container |
 | Ввод в своём окне | мышь, клики, клавиши | SUPPORTED | макросы `MOUSE_X/Y`, `MOUSE_WINDOW_X/Y`, `K_MENU_LEFT_CLICK`/`K_MENU_RIGHT_CLICK`, `Input.DisableMenuInputs(time)` | клавиатурный ввод документирован только через GML-функции GameMaker (в примерах не показан) | classes/input, keywords/macros |
 | Расширение ванильного UI | встроиться в окно сундука | НЕ ПРОВЕРЕНО | — | в документации такого API нет; путь по умолчанию — своё окно | — |
 | Соседние тайлы/соседство | связность сети по кабелям | PARTIAL | `World.GetInteractableID(x,y,region)`, `World.GetInteractableInstance`, `Region.GetWidth/Height`, `TILE_SIZE` | нет события «изменился тайл», поэтому пересчёт связности — по таймеру/при действии игрока, не каждый кадр | classes/world, classes/region |
@@ -50,6 +52,18 @@
 | Текстуры | спрайты устройств и UI | PARTIAL | ассеты кладутся в мод через Mod Tool; размеры/форматы отдельной таблицей не описаны | проверять по существующим модам и инструменту | — |
 | Миры и регионы | сеть внутри острова, генерация в старых мирах | PARTIAL | регионы `surface`/`ship`/`caves`/`instanced_01`; `OnWorldGenerationStart/End` | **сеть не может тянуться между островами/регионами** — это ограничение архитектуры, а не мода | enums/regions |
 | Энергия | расход/накопитель | NOT SUPPORTED | своей энергосистемы в API нет | заменяем на расходуемый реагент (предмет-заряд) — механика мода, не движка | — |
+
+## 2a. Проверено на живом клиенте
+
+| Дата | Что проверялось | Результат |
+|---|---|---|
+| 2026-11-28 | мод из одного скрипта (`E_CS_EVENT.None`) загружается | да, игра стартует и создаёт мир |
+| 2026-11-28 | `ModInstance` + `GUI.DrawText` | **краш игры**: `Draw Event for object objModInstance: camera_create_view() - must have at least 4 arguments` |
+| 2026-11-28 | `OnWorldGenerationEnd(...)` как триггер | без проверки: тест, который его использовал, падал раньше на отрисовке (см. `TROUBLESHOOT.md`, тест D) |
+
+Вывод: путь отрисовки в этой сборке сломан на стороне игры. Логику сети это не блокирует,
+блокирует только вид интерфейса — ищем альтернативу (глобальное событие отрисовки либо
+ванильные окна контейнеров).
 
 ## 3. Что это значит для архитектуры (решения по ТЗ)
 
