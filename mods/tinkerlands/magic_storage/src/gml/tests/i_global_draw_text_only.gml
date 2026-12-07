@@ -1,6 +1,6 @@
 // MS TEST I - isolated OnModDrawGUI probe.
-// Text only: no GUI.DrawContainer, no buttons, no ModInstance, no player/world access.
-// Intended to verify whether global GUI text drawing works without intercepting menu input.
+// Only text is drawn. No panel, buttons, GUI object, or world access.
+// Intended to check whether the global GUI callback draws without affecting menu input.
 
 if (!variable_global_exists("ms_i_draw_count"))
 {
