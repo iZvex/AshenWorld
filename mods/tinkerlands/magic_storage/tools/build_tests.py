@@ -26,6 +26,7 @@ TESTS = {
     "e_global_draw.gml": ("magic_storage_test_e", 7305),
     "f_safe.gml": ("magic_storage_test_f", 7306),
     "g_world_callback.gml": ("magic_storage_test_g", 7307),
+    "h_global_draw_signal.gml": ("magic_storage_test_h", 7308),
 }
 
 
